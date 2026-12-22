@@ -109,6 +109,10 @@ compose.desktop {
             "-Duust.app.version=$version",
         )
 
+        buildTypes.release.proguard {
+            configurationFiles.from(project.file("desktop-proguard.pro"))
+        }
+
         nativeDistributions {
             targetFormats(TargetFormat.AppImage)
             packageName = "uust-schedule"
