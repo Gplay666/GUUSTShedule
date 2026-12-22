@@ -10,7 +10,7 @@ plugins {
 }
 
 group = "ru.uust.schedule"
-version = "0.5.2"
+version = "0.6.0"
 
 val composeVersion = "1.12.2"
 val material3Version = "1.9.0"
@@ -76,7 +76,7 @@ android {
         applicationId = "ru.uust.schedule"
         minSdk = 26
         targetSdk = 36
-        versionCode = 9
+        versionCode = 10
         versionName = project.version.toString()
     }
 
@@ -112,7 +112,7 @@ compose.desktop {
         nativeDistributions {
             targetFormats(TargetFormat.AppImage)
             packageName = "uust-schedule"
-            packageVersion = "0.5.2"
+            packageVersion = project.version.toString()
             description = "Расписание УУНиТ"
             vendor = "UUST Schedule"
             copyright = "© 2026 UUST Schedule"
