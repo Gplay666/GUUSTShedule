@@ -10,7 +10,7 @@ plugins {
 }
 
 group = "ru.uust.schedule"
-version = "0.6.0"
+version = "0.6.1"
 
 val composeVersion = "1.12.2"
 val material3Version = "1.9.0"
@@ -76,7 +76,7 @@ android {
         applicationId = "ru.uust.schedule"
         minSdk = 26
         targetSdk = 36
-        versionCode = 10
+        versionCode = 11
         versionName = project.version.toString()
     }
 
@@ -110,7 +110,7 @@ compose.desktop {
         )
 
         buildTypes.release.proguard {
-            configurationFiles.from(project.file("desktop-proguard.pro"))
+            isEnabled.set(false)
         }
 
         nativeDistributions {
