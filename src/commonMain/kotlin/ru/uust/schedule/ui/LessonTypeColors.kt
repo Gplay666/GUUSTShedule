@@ -3,6 +3,7 @@ package ru.uust.schedule.ui
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 
 /**
  * Fixed lesson-type palette used by the university's schedule service.
@@ -108,12 +109,22 @@ internal object NightCityLessonColors {
 internal fun rememberLessonAccent(type: String): Color {
     val palette = LocalThemePalette.current
     return remember(type, palette) {
-        when (palette) {
+        val normalizedType = type.trim().lowercase()
+        val accent = when (palette) {
             ThemePalette.NightCity -> nightCityLessonAccent(type)
             else -> lessonAccent(type)
         }
+        val colorStrength = when {
+            normalizedType.contains("лаборатор") -> 0.86f
+            normalizedType.contains("лек") -> 0.90f
+            else -> 0.82f
+        }
+        pastelLessonAccent(accent, colorStrength)
     }
 }
+
+private fun pastelLessonAccent(accent: Color, colorStrength: Float): Color =
+    accent.copy(alpha = colorStrength).compositeOver(Color.White)
 
 internal fun nightCityLessonAccent(type: String): Color {
     val normalized = type.trim().lowercase()

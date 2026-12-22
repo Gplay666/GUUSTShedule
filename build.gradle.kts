@@ -10,7 +10,7 @@ plugins {
 }
 
 group = "ru.uust.schedule"
-version = "0.6.1"
+version = "0.6.2"
 
 val composeVersion = "1.12.2"
 val material3Version = "1.9.0"
@@ -76,7 +76,7 @@ android {
         applicationId = "ru.uust.schedule"
         minSdk = 26
         targetSdk = 36
-        versionCode = 11
+        versionCode = 12
         versionName = project.version.toString()
     }
 
