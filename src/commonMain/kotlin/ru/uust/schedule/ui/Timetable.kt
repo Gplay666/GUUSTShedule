@@ -36,7 +36,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -416,22 +415,19 @@ private fun TimetableLessonCard(
     val scheme = MaterialTheme.colorScheme
     val isNightCity = LocalThemePalette.current == ThemePalette.NightCity
     val shape = if (isNightCity) RoundedCornerShape(8.dp) else RoundedCornerShape(12.dp)
+    val cardContentColor = lessonForegroundColor()
 
     Surface(
         modifier = modifier,
         shape = shape,
-        color = if (isNightCity) {
-            scheme.surfaceContainerLow
-        } else {
-            accent.copy(alpha = 0.10f).compositeOver(scheme.surfaceContainerLowest)
-        },
-        contentColor = scheme.onSurface,
+        color = accent,
+        contentColor = cardContentColor,
         border = BorderStroke(
             1.dp,
             if (isNightCity) {
                 scheme.outlineVariant.copy(alpha = 0.6f)
             } else {
-                accent.copy(alpha = 0.22f)
+                cardContentColor.copy(alpha = 0.3f)
             },
         ),
     ) {
@@ -439,12 +435,11 @@ private fun TimetableLessonCard(
             Column(
                 Modifier
                     .fillMaxSize()
-                    .then(if (isNightCity) Modifier.lessonAccentStripe(accent) else Modifier)
                     .padding(horizontal = 8.dp, vertical = 7.dp),
             ) {
                 LessonTypeRow(
                     lesson = lesson,
-                    accent = accent,
+                    contentColor = cardContentColor,
                     showWeeks = showWeeks,
                 )
                 Box(
@@ -461,18 +456,17 @@ private fun TimetableLessonCard(
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
-                LessonMetaRow(lesson = lesson)
+                LessonMetaRow(lesson = lesson, contentColor = cardContentColor)
             }
         } else {
             Column(
                 Modifier
-                    .then(if (isNightCity) Modifier.lessonAccentStripe(accent) else Modifier)
                     .padding(horizontal = 7.dp, vertical = 6.dp),
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
                 LessonTypeRow(
                     lesson = lesson,
-                    accent = accent,
+                    contentColor = cardContentColor,
                     showWeeks = showWeeks,
                 )
                 Text(
@@ -482,7 +476,7 @@ private fun TimetableLessonCard(
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
-                LessonMetaRow(lesson = lesson)
+                LessonMetaRow(lesson = lesson, contentColor = cardContentColor)
             }
         }
     }
@@ -491,7 +485,7 @@ private fun TimetableLessonCard(
 @Composable
 private fun LessonTypeRow(
     lesson: Lesson,
-    accent: Color,
+    contentColor: Color,
     showWeeks: Boolean,
 ) {
     val typeLabel = remember(lesson.type) { shortLessonType(lesson.type) }
@@ -504,7 +498,7 @@ private fun LessonTypeRow(
         Text(
             typeLabel,
             style = MaterialTheme.typography.labelSmall,
-            color = accent,
+            color = contentColor,
             fontWeight = FontWeight.SemiBold,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -515,7 +509,7 @@ private fun LessonTypeRow(
             Text(
                 "нед. $weeksText",
                 style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = contentColor,
                 maxLines = 1,
             )
         }
@@ -523,9 +517,7 @@ private fun LessonTypeRow(
 }
 
 @Composable
-private fun LessonMetaRow(lesson: Lesson) {
-    val scheme = MaterialTheme.colorScheme
-
+private fun LessonMetaRow(lesson: Lesson, contentColor: Color) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
@@ -535,12 +527,12 @@ private fun LessonMetaRow(lesson: Lesson) {
             Icons.Rounded.MeetingRoom,
             contentDescription = null,
             modifier = Modifier.size(11.dp),
-            tint = scheme.onSurfaceVariant,
+            tint = contentColor,
         )
         Text(
             lesson.room,
             style = MaterialTheme.typography.labelSmall,
-            color = scheme.onSurfaceVariant,
+            color = contentColor,
             maxLines = 1,
         )
         val secondary = lesson.group.ifBlank { lesson.teacher }
@@ -548,20 +540,20 @@ private fun LessonMetaRow(lesson: Lesson) {
             Text(
                 "·",
                 style = MaterialTheme.typography.labelSmall,
-                color = scheme.onSurfaceVariant,
+                color = contentColor,
             )
             if (lesson.group.isNotBlank()) {
                 Icon(
                     Icons.Rounded.Groups,
                     contentDescription = null,
                     modifier = Modifier.size(11.dp),
-                    tint = scheme.onSurfaceVariant,
+                    tint = contentColor,
                 )
             }
             Text(
                 secondary,
                 style = MaterialTheme.typography.labelSmall,
-                color = scheme.onSurfaceVariant,
+                color = contentColor,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f),

@@ -105,7 +105,6 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalFocusManager
@@ -1707,9 +1706,9 @@ private fun LessonCard(
     lesson: Lesson,
     compact: Boolean,
 ) {
-    val scheme = MaterialTheme.colorScheme
     val isNightCity = LocalThemePalette.current == ThemePalette.NightCity
     val accent = rememberLessonAccent(lesson.type)
+    val cardContentColor = lessonForegroundColor()
     val typeLabel = remember(lesson.type) { shortLessonType(lesson.type) }
     val weeksText = remember(lesson.weeks) { formatWeeks(lesson.weeks) }
     val interaction = remember { MutableInteractionSource() }
@@ -1726,25 +1725,16 @@ private fun LessonCard(
             .fillMaxWidth()
             .hoverable(interaction),
         shape = shape,
-        color = if (isNightCity) {
-            scheme.surfaceContainerLow
-        } else {
-            accent.copy(alpha = 0.10f).compositeOver(scheme.surfaceContainerLow)
-        },
-        contentColor = scheme.onSurface,
+        color = accent,
+        contentColor = cardContentColor,
         tonalElevation = if (hovered) 2.dp else 0.dp,
         border = BorderStroke(
             1.dp,
-            if (isNightCity) {
-                scheme.outlineVariant.copy(alpha = 0.6f)
-            } else {
-                accent.copy(alpha = 0.22f)
-            },
+            cardContentColor.copy(alpha = 0.3f),
         ),
     ) {
         Row(
             Modifier
-                .then(if (isNightCity) Modifier.lessonAccentStripe(accent) else Modifier)
                 .padding(if (compact) 14.dp else 18.dp),
             horizontalArrangement = Arrangement.spacedBy(if (compact) 12.dp else 18.dp),
         ) {
@@ -1755,12 +1745,8 @@ private fun LessonCard(
             ) {
                 Surface(
                     shape = RoundedCornerShape(18.dp),
-                    color = if (isNightCity) {
-                        scheme.surfaceContainerHigh
-                    } else {
-                        accent.copy(alpha = 0.13f)
-                    },
-                    contentColor = accent,
+                    color = Color.White,
+                    contentColor = cardContentColor,
                 ) {
                     Column(
                         Modifier
@@ -1780,14 +1766,14 @@ private fun LessonCard(
                         Text(
                             "пара",
                             style = MaterialTheme.typography.labelSmall,
-                            color = accent.copy(alpha = 0.8f),
+                            color = cardContentColor,
                         )
                     }
                 }
                 Text(
                     lesson.time,
                     style = MaterialTheme.typography.labelSmall,
-                    color = scheme.onSurfaceVariant,
+                    color = cardContentColor,
                     textAlign = TextAlign.Center,
                     maxLines = 2,
                 )
@@ -1801,12 +1787,12 @@ private fun LessonCard(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    TypeBadge(typeLabel, accent)
+                    TypeBadge(typeLabel, cardContentColor)
                     if (lesson.weeks.isNotEmpty()) {
                         Text(
                             "нед. $weeksText",
                             style = MaterialTheme.typography.labelSmall,
-                            color = scheme.onSurfaceVariant,
+                            color = cardContentColor,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -1829,17 +1815,17 @@ private fun LessonCard(
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     if (lesson.group.isNotBlank()) {
-                        InfoItem(Icons.Rounded.Groups, lesson.group, compact)
+                        InfoItem(Icons.Rounded.Groups, lesson.group, compact, cardContentColor)
                     } else {
-                        InfoItem(Icons.Rounded.Person, lesson.teacher, compact)
+                        InfoItem(Icons.Rounded.Person, lesson.teacher, compact, cardContentColor)
                     }
-                    InfoItem(Icons.Rounded.MeetingRoom, lesson.room, compact)
+                    InfoItem(Icons.Rounded.MeetingRoom, lesson.room, compact, cardContentColor)
                 }
                 if (lesson.comment.isNotBlank()) {
                     Text(
                         lesson.comment,
                         style = MaterialTheme.typography.bodySmall,
-                        color = scheme.onSurfaceVariant,
+                        color = cardContentColor,
                     )
                 }
             }
@@ -1848,11 +1834,11 @@ private fun LessonCard(
 }
 
 @Composable
-private fun TypeBadge(text: String, color: Color) {
+private fun TypeBadge(text: String, contentColor: Color) {
     Surface(
         shape = CircleShape,
-        color = color.copy(alpha = 0.13f),
-        contentColor = color,
+        color = Color.White,
+        contentColor = contentColor,
     ) {
         Text(
             text,
@@ -1870,6 +1856,7 @@ private fun InfoItem(
     icon: ImageVector,
     text: String,
     compact: Boolean,
+    contentColor: Color,
 ) {
     Row(
         modifier = Modifier.widthIn(max = if (compact) 230.dp else 340.dp),
@@ -1880,12 +1867,12 @@ private fun InfoItem(
             icon,
             contentDescription = null,
             modifier = Modifier.size(15.dp),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            tint = contentColor,
         )
         Text(
             text,
             style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = contentColor,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )

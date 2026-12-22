@@ -13,9 +13,9 @@ import androidx.compose.ui.graphics.Color
  * schedule.uust.ru.
  */
 internal object LessonTypeColors {
-    val Lecture = Color(0xFFF75BB9)
-    val Practice = Color(0xFFFE9835)
-    val Lab = Color(0xFF2466F3)
+    val Lecture = Color(0xFFE84EAB)
+    val Practice = Color(0xFFEB892C)
+    val Lab = Color(0xFF235ED9)
     val PhysicalEducation = Color(0xFF9DD514)
     val Military = Color(0xFF0F7E05)
     val LecturePractice = Color(0xFFFB7A77)
@@ -82,6 +82,8 @@ internal fun lessonAccent(type: String): Color {
     }
 }
 
+internal fun lessonForegroundColor(): Color = Color.Black
+
 /**
  * Night City's lesson colours are a curated subset of the NCDI accents.
  *
@@ -91,9 +93,9 @@ internal fun lessonAccent(type: String): Color {
  * composition while still making lesson types recognisable at a glance.
  */
 internal object NightCityLessonColors {
-    val Attention = Color(0xFFFCEE0A)
-    val Information = Color(0xFF00E5FF)
-    val Laboratory = Color(0xFFFF2E9C)
+    val Attention = Color(0xFFD9CB08)
+    val Information = Color(0xFF00C0D4)
+    val Laboratory = Color(0xFFE6258E)
     val Alert = Color(0xFFFF3B4E)
     val Support = Color(0xFF9B5DE5)
     val Growth = Color(0xFF55E58A)
