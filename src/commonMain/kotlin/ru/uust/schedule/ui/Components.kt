@@ -105,6 +105,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalFocusManager
@@ -1745,8 +1746,14 @@ private fun LessonCard(
     compact: Boolean,
 ) {
     val isNightCity = LocalThemePalette.current == ThemePalette.NightCity
+    val scheme = MaterialTheme.colorScheme
     val accent = rememberLessonAccent(lesson.type)
     val cardContentColor = lessonForegroundColor()
+    val pairBadgeContainerColor =
+        scheme.primary.copy(alpha = 0.12f).compositeOver(scheme.surfaceContainerHigh)
+    val pairBadgeContentColor = scheme.primary
+    val typeBadgeContainerColor = scheme.secondaryContainer
+    val typeBadgeContentColor = scheme.onSecondaryContainer
     val typeLabel = remember(lesson.type) { shortLessonType(lesson.type) }
     val weeksText = remember(lesson.weeks) { formatWeeks(lesson.weeks) }
     val interaction = remember { MutableInteractionSource() }
@@ -1783,8 +1790,8 @@ private fun LessonCard(
             ) {
                 Surface(
                     shape = RoundedCornerShape(18.dp),
-                    color = Color.White,
-                    contentColor = cardContentColor,
+                    color = pairBadgeContainerColor,
+                    contentColor = pairBadgeContentColor,
                 ) {
                     Column(
                         Modifier
@@ -1804,14 +1811,14 @@ private fun LessonCard(
                         Text(
                             "пара",
                             style = MaterialTheme.typography.labelSmall,
-                            color = cardContentColor,
+                            color = pairBadgeContentColor,
                         )
                     }
                 }
                 Text(
                     lesson.time,
                     style = MaterialTheme.typography.labelSmall,
-                    color = cardContentColor,
+                    color = scheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
                     maxLines = 2,
                 )
@@ -1825,7 +1832,7 @@ private fun LessonCard(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    TypeBadge(typeLabel, cardContentColor)
+                    TypeBadge(typeLabel, typeBadgeContainerColor, typeBadgeContentColor)
                     if (lesson.weeks.isNotEmpty()) {
                         Text(
                             "нед. $weeksText",
@@ -1872,10 +1879,14 @@ private fun LessonCard(
 }
 
 @Composable
-private fun TypeBadge(text: String, contentColor: Color) {
+private fun TypeBadge(
+    text: String,
+    containerColor: Color,
+    contentColor: Color,
+) {
     Surface(
         shape = CircleShape,
-        color = Color.White,
+        color = containerColor,
         contentColor = contentColor,
     ) {
         Text(
