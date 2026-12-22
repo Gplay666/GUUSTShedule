@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -33,8 +32,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -45,8 +42,9 @@ import ru.uust.schedule.data.Lesson
 import ru.uust.schedule.util.formatShortDate
 
 private val TimeColumnWidth = 84.dp
-private val MinDayColumnWidth = 125.dp
-private val MinCellHeight = 88.dp
+private val MinDayColumnWidth = 150.dp
+private val MinCellHeight = 112.dp
+private val TableGap = 8.dp
 
 private val StandardPairTimes = mapOf(
     1 to "08:00-09:20",
@@ -95,7 +93,9 @@ fun Timetable(
     val verticalScroll = rememberScrollState()
 
     BoxWithConstraints(modifier.fillMaxSize()) {
-        val minWidth = TimeColumnWidth + MinDayColumnWidth * days.size.toFloat()
+        val minWidth = TimeColumnWidth +
+            MinDayColumnWidth * days.size.toFloat() +
+            TableGap * (days.size + 2)
         val tableWidth = maxOf(maxWidth, minWidth)
 
         Box(
@@ -114,17 +114,27 @@ fun Timetable(
                     Surface(
                         modifier = Modifier.fillMaxWidth(),
                         shape = if (isNightCity) {
-                            RoundedCornerShape(16.dp)
+                            RoundedCornerShape(24.dp)
                         } else {
-                            MaterialTheme.shapes.extraLarge
+                            RoundedCornerShape(
+                                topStart = 38.dp,
+                                topEnd = 24.dp,
+                                bottomEnd = 38.dp,
+                                bottomStart = 24.dp,
+                            )
                         },
-                        color = scheme.surfaceContainerLowest,
+                        color = scheme.surfaceContainerLow,
                         border = BorderStroke(
                             1.dp,
-                            scheme.outlineVariant.copy(alpha = if (isNightCity) 0.55f else 0.38f),
+                            scheme.outlineVariant.copy(alpha = if (isNightCity) 0.55f else 0.30f),
                         ),
                     ) {
-                        Column(Modifier.fillMaxWidth()) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(TableGap),
+                            verticalArrangement = Arrangement.spacedBy(TableGap),
+                        ) {
                             TimetableHeader(
                                 days = days,
                                 selectedWeek = selectedWeek,
@@ -149,7 +159,6 @@ fun Timetable(
         }
     }
 }
-
 @Composable
 private fun TimetableHeader(
     days: List<Int>,
@@ -159,37 +168,34 @@ private fun TimetableHeader(
     today: Int,
 ) {
     val scheme = MaterialTheme.colorScheme
-    val isNightCity = LocalThemePalette.current == ThemePalette.NightCity
-    val lineColor = scheme.outlineVariant.copy(alpha = if (isNightCity) 0.55f else 0.32f)
 
     Row(
         Modifier
             .fillMaxWidth()
-            .height(96.dp),
+            .height(100.dp),
+        horizontalArrangement = Arrangement.spacedBy(TableGap),
     ) {
-        Box(
+        Surface(
             Modifier
                 .width(TimeColumnWidth)
-                .fillMaxHeight()
-                .background(scheme.surfaceContainerHigh)
-                .gridBorder(lineColor)
-                .padding(8.dp),
-            contentAlignment = Alignment.Center,
+                .fillMaxHeight(),
+            shape = RoundedCornerShape(24.dp),
+            color = scheme.surfaceContainerHighest,
         ) {
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(2.dp),
+                verticalArrangement = Arrangement.Center,
             ) {
                 Text(
                     "ПАРА",
                     style = MaterialTheme.typography.labelSmall,
                     color = scheme.onSurfaceVariant,
-                    letterSpacing = 1.sp,
+                    letterSpacing = 1.2.sp,
                 )
                 Text(
                     selectedWeek?.let { "нед. $it" } ?: "все",
                     style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight.Black,
                 )
             }
         }
@@ -197,51 +203,46 @@ private fun TimetableHeader(
         days.forEach { day ->
             val accent = weekdayAccent(day, scheme)
             val count = lessonsByDay[day]?.size ?: 0
-            Box(
-                Modifier
+            val isToday = day == today
+
+            Surface(
+                modifier = Modifier
                     .weight(1f)
-                    .fillMaxHeight()
-                    .background(
-                        if (day == today) {
-                            accent.copy(alpha = if (isNightCity) 0.055f else 0.09f)
-                        } else {
-                            scheme.surfaceContainerHigh
-                        }
+                    .fillMaxHeight(),
+                shape = if (isToday) {
+                    RoundedCornerShape(
+                        topStart = 28.dp,
+                        topEnd = 16.dp,
+                        bottomEnd = 28.dp,
+                        bottomStart = 16.dp,
                     )
-                    .gridBorder(lineColor)
-                    .padding(horizontal = 8.dp, vertical = 6.dp),
-                contentAlignment = Alignment.Center,
+                } else {
+                    RoundedCornerShape(20.dp)
+                },
+                color = if (isToday) {
+                    accent.copy(alpha = 0.15f)
+                } else {
+                    scheme.surfaceContainerHighest
+                },
             ) {
                 Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(1.dp),
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(horizontal = 12.dp, vertical = 10.dp),
+                    verticalArrangement = Arrangement.SpaceBetween,
                 ) {
                     Row(
+                        modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
                     ) {
-                        Surface(
-                            shape = CircleShape,
-                            color = when {
-                                isNightCity && day == today -> accent
-                                isNightCity -> scheme.surfaceContainerHighest
-                                else -> accent.copy(alpha = 0.15f)
-                            },
-                            modifier = Modifier.size(28.dp),
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Text(
-                                    weekdayShort(day),
-                                    style = MaterialTheme.typography.labelMedium,
-                                    fontWeight = FontWeight.Black,
-                                    color = when {
-                                        isNightCity && day == today -> scheme.onPrimary
-                                        isNightCity -> scheme.onSurfaceVariant
-                                        else -> accent
-                                    },
-                                )
-                            }
-                        }
+                        Text(
+                            weekdayShort(day),
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Black,
+                            color = if (isToday) accent else scheme.onSurfaceVariant,
+                            letterSpacing = 1.sp,
+                        )
                         Text(
                             lessonCountText(count),
                             style = MaterialTheme.typography.labelSmall,
@@ -251,8 +252,8 @@ private fun TimetableHeader(
                     }
                     Text(
                         weekdayName(day),
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Black,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -260,21 +261,18 @@ private fun TimetableHeader(
                         dateLabels[day],
                         "сегодня".takeIf { day == today },
                     ).joinToString(" · ")
-                    if (subtitle.isNotEmpty()) {
-                        Text(
-                            subtitle,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = if (day == today) accent else scheme.onSurfaceVariant,
-                            fontWeight = if (day == today) FontWeight.SemiBold else FontWeight.Normal,
-                            maxLines = 1,
-                        )
-                    }
+                    Text(
+                        subtitle.ifEmpty { " " },
+                        style = MaterialTheme.typography.labelSmall,
+                        color = if (isToday) accent else scheme.onSurfaceVariant,
+                        fontWeight = if (isToday) FontWeight.SemiBold else FontWeight.Normal,
+                        maxLines = 1,
+                    )
                 }
             }
         }
     }
 }
-
 @Composable
 private fun TimetableRow(
     pair: Int,
@@ -285,32 +283,38 @@ private fun TimetableRow(
     showWeeks: Boolean,
 ) {
     val scheme = MaterialTheme.colorScheme
-    val isNightCity = LocalThemePalette.current == ThemePalette.NightCity
-    val lineColor = scheme.outlineVariant.copy(alpha = if (isNightCity) 0.55f else 0.32f)
     val time = pairTimes[pair] ?: StandardPairTimes[pair].orEmpty()
 
     Row(
         Modifier
             .fillMaxWidth()
             .height(IntrinsicSize.Max),
+        horizontalArrangement = Arrangement.spacedBy(TableGap),
     ) {
-        Box(
+        Surface(
             Modifier
                 .width(TimeColumnWidth)
                 .fillMaxHeight()
                 .defaultMinSize(minHeight = MinCellHeight)
-                .background(scheme.surfaceContainer)
-                .gridBorder(lineColor)
-                .padding(8.dp),
-            contentAlignment = Alignment.TopCenter,
+                .padding(top = 2.dp, bottom = 2.dp),
+            shape = RoundedCornerShape(
+                topStart = 18.dp,
+                topEnd = 28.dp,
+                bottomEnd = 18.dp,
+                bottomStart = 28.dp,
+            ),
+            color = scheme.surfaceContainerHighest,
         ) {
             Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 5.dp, vertical = 10.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(2.dp),
+                verticalArrangement = Arrangement.Center,
             ) {
                 Text(
                     pair.toString(),
-                    style = MaterialTheme.typography.headlineMedium,
+                    style = MaterialTheme.typography.displaySmall,
                     fontWeight = FontWeight.Black,
                     color = scheme.primary,
                 )
@@ -347,20 +351,19 @@ private fun TimetableCell(
     modifier: Modifier = Modifier,
 ) {
     val scheme = MaterialTheme.colorScheme
-    val isNightCity = LocalThemePalette.current == ThemePalette.NightCity
     val accent = weekdayAccent(day, scheme)
-    val lineColor = scheme.outlineVariant.copy(alpha = if (isNightCity) 0.55f else 0.32f)
+    val cellShape = RoundedCornerShape(20.dp)
 
     Box(
         modifier = modifier
             .background(
                 if (isToday) {
-                    accent.copy(alpha = if (isNightCity) 0.045f else 0.035f)
+                    accent.copy(alpha = 0.055f)
                 } else {
-                    scheme.surfaceContainerLowest
-                }
+                    scheme.surfaceContainer
+                },
+                shape = cellShape,
             )
-            .gridBorder(lineColor)
             .padding(6.dp),
     ) {
         if (lessons.isEmpty()) {
@@ -560,20 +563,4 @@ private fun LessonMetaRow(lesson: Lesson, contentColor: Color) {
             )
         }
     }
-}
-
-private fun Modifier.gridBorder(color: Color): Modifier = drawBehind {
-    val stroke = 1.dp.toPx()
-    drawLine(
-        color = color,
-        start = Offset(size.width - stroke / 2f, 0f),
-        end = Offset(size.width - stroke / 2f, size.height),
-        strokeWidth = stroke,
-    )
-    drawLine(
-        color = color,
-        start = Offset(0f, size.height - stroke / 2f),
-        end = Offset(size.width, size.height - stroke / 2f),
-        strokeWidth = stroke,
-    )
 }

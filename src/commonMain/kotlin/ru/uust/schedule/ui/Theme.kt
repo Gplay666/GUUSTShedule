@@ -346,11 +346,26 @@ private val NightCityDarkColors = darkColorScheme(
 )
 
 private val ExpressiveShapes = Shapes(
-    extraSmall = RoundedCornerShape(10.dp),
-    small = RoundedCornerShape(16.dp),
+    extraSmall = RoundedCornerShape(12.dp),
+    small = RoundedCornerShape(
+        topStart = 16.dp,
+        topEnd = 10.dp,
+        bottomEnd = 16.dp,
+        bottomStart = 10.dp,
+    ),
     medium = RoundedCornerShape(22.dp),
-    large = RoundedCornerShape(30.dp),
-    extraLarge = RoundedCornerShape(38.dp),
+    large = RoundedCornerShape(
+        topStart = 32.dp,
+        topEnd = 20.dp,
+        bottomEnd = 32.dp,
+        bottomStart = 20.dp,
+    ),
+    extraLarge = RoundedCornerShape(
+        topStart = 42.dp,
+        topEnd = 28.dp,
+        bottomEnd = 42.dp,
+        bottomStart = 28.dp,
+    ),
 )
 
 private val ExpressiveTypography = Typography(

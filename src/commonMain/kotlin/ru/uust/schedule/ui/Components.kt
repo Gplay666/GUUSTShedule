@@ -819,6 +819,7 @@ private fun FavoriteTargetRow(
 fun WeekSelector(
     state: ScheduleState,
     modifier: Modifier = Modifier,
+    compact: Boolean = false,
 ) {
     var expanded by remember { mutableStateOf(false) }
     val scheme = MaterialTheme.colorScheme
@@ -826,24 +827,26 @@ fun WeekSelector(
     val canGoPrevious = state.canMoveWeek(-1)
     val canGoNext = state.canMoveWeek(1)
 
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(
-            "УЧЕБНАЯ НЕДЕЛЯ",
-            style = MaterialTheme.typography.labelSmall,
-            color = scheme.onSurfaceVariant,
-            letterSpacing = 1.5.sp,
-        )
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(if (compact) 5.dp else 7.dp)) {
+        if (!compact) {
+            Text(
+                "УЧЕБНАЯ НЕДЕЛЯ",
+                style = MaterialTheme.typography.labelSmall,
+                color = scheme.onSurfaceVariant,
+                letterSpacing = 1.5.sp,
+            )
+        }
         Row(
             modifier = Modifier
                 .widthIn(max = 520.dp)
                 .fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(if (compact) 6.dp else 8.dp),
         ) {
             FilledTonalIconButton(
                 onClick = { state.moveWeek(-1) },
                 enabled = canGoPrevious,
-                modifier = Modifier.size(48.dp),
+                modifier = Modifier.size(if (compact) 44.dp else 48.dp),
             ) {
                 Icon(
                     Icons.Rounded.ChevronLeft,
@@ -856,6 +859,7 @@ fun WeekSelector(
                     selectedWeek = selectedWeek,
                     expanded = expanded,
                     onClick = { expanded = true },
+                    compact = compact,
                     modifier = Modifier.fillMaxWidth(),
                 )
                 DropdownMenu(
@@ -894,7 +898,7 @@ fun WeekSelector(
             FilledTonalIconButton(
                 onClick = { state.moveWeek(1) },
                 enabled = canGoNext,
-                modifier = Modifier.size(48.dp),
+                modifier = Modifier.size(if (compact) 44.dp else 48.dp),
             ) {
                 Icon(
                     Icons.Rounded.ChevronRight,
@@ -910,17 +914,21 @@ fun WeekSelector(
             TextButton(
                 onClick = state::selectCurrentWeek,
                 enabled = state.currentWeekAvailable && selectedWeek != state.academicWeek,
-                contentPadding = PaddingValues(horizontal = 8.dp),
+                contentPadding = PaddingValues(horizontal = if (compact) 0.dp else 8.dp),
             ) {
                 Icon(
                     Icons.Rounded.CalendarMonth,
                     contentDescription = null,
-                    modifier = Modifier.size(16.dp),
+                    modifier = Modifier.size(if (compact) 15.dp else 16.dp),
                 )
-                Spacer(Modifier.width(6.dp))
+                Spacer(Modifier.width(if (compact) 4.dp else 6.dp))
                 Text(
                     "К текущей неделе",
-                    style = MaterialTheme.typography.labelMedium,
+                    style = if (compact) {
+                        MaterialTheme.typography.labelSmall
+                    } else {
+                        MaterialTheme.typography.labelMedium
+                    },
                 )
             }
             Spacer(Modifier.weight(1f))
@@ -940,14 +948,22 @@ private fun WeekDropdownTrigger(
     selectedWeek: Int?,
     expanded: Boolean,
     onClick: () -> Unit,
+    compact: Boolean,
     modifier: Modifier = Modifier,
 ) {
     val scheme = MaterialTheme.colorScheme
+    val weekNumber = selectedWeek?.toString() ?: "∞"
+    val range = selectedWeek?.let(::formatWeekRange) ?: "весь семестр"
 
     Surface(
         onClick = onClick,
-        modifier = modifier.height(48.dp),
-        shape = CircleShape,
+        modifier = modifier.height(if (compact) 58.dp else 62.dp),
+        shape = RoundedCornerShape(
+            topStart = 22.dp,
+            topEnd = 16.dp,
+            bottomEnd = 22.dp,
+            bottomStart = 16.dp,
+        ),
         color = scheme.surfaceContainerHigh,
         contentColor = scheme.onSurface,
         border = BorderStroke(1.dp, scheme.outlineVariant.copy(alpha = 0.5f)),
@@ -955,29 +971,51 @@ private fun WeekDropdownTrigger(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp),
+                .padding(horizontal = if (compact) 9.dp else 12.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(if (compact) 8.dp else 10.dp),
         ) {
+            Surface(
+                shape = RoundedCornerShape(14.dp),
+                color = scheme.primary.copy(alpha = 0.12f),
+                contentColor = scheme.primary,
+                modifier = Modifier.size(if (compact) 38.dp else 42.dp),
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Text(
+                        weekNumber,
+                        style = if (compact) {
+                            MaterialTheme.typography.titleMedium
+                        } else {
+                            MaterialTheme.typography.titleLarge
+                        },
+                        fontWeight = FontWeight.Black,
+                        maxLines = 1,
+                    )
+                }
+            }
             Column(Modifier.weight(1f)) {
                 Text(
-                    selectedWeek?.let { "Неделя $it" } ?: "Все недели",
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
+                    if (selectedWeek == null) "ВСЕ НЕДЕЛИ" else "НЕДЕЛЯ $selectedWeek",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = scheme.onSurfaceVariant,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 0.4.sp,
                     maxLines = 1,
                 )
                 Text(
-                    selectedWeek?.let(::formatWeekRange) ?: "весь семестр",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = scheme.onSurfaceVariant,
+                    range,
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.SemiBold,
                     maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
             Icon(
                 if (expanded) Icons.Rounded.KeyboardArrowUp else Icons.Rounded.KeyboardArrowDown,
                 contentDescription = null,
                 tint = scheme.onSurfaceVariant,
-                modifier = Modifier.size(20.dp),
+                modifier = Modifier.size(22.dp),
             )
         }
     }

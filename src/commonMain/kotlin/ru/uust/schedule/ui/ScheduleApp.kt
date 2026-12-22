@@ -92,6 +92,7 @@ import ru.uust.schedule.update.createAppUpdater
 import ru.uust.schedule.update.currentAppVersion
 import ru.uust.schedule.util.formatFullDate
 import ru.uust.schedule.util.formatShortDate
+import ru.uust.schedule.util.formatWeekRange
 
 /**
  * How far the day pager must be dragged before it commits to the next day.
@@ -387,7 +388,12 @@ private fun CompactTopBar(
                     AnimatedContent(
                         targetState = target?.title ?: "Расписание",
                         transitionSpec = {
-                            (fadeIn(tween(220)) + slideInVertically { it / 8 }) togetherWith
+                            (
+                                fadeIn(tween(220)) +
+                                    slideInVertically(
+                                        animationSpec = AppMotion.spatial(),
+                                    ) { it / 8 }
+                                ) togetherWith
                                 fadeOut(tween(120))
                         },
                         label = "compactTargetTitle",
@@ -445,6 +451,16 @@ private fun ScheduleContent(
         Column(Modifier.fillMaxSize()) {
             if (showHeader) {
                 ScheduleHeader(state, compact)
+            }
+            if (!showHeader && state.selectedTarget != null && state.weeks.isNotEmpty()) {
+                WeekSelector(
+                    state = state,
+                    compact = true,
+                    modifier = Modifier.padding(
+                        horizontal = if (compact) 20.dp else 36.dp,
+                        vertical = 6.dp,
+                    ),
+                )
             }
 
             val error = state.error
@@ -587,20 +603,28 @@ private fun ScheduleHeader(
             ),
             verticalArrangement = Arrangement.spacedBy(if (compact) 12.dp else 18.dp),
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
                 Column(Modifier.weight(1f)) {
                     Text(
-                        "РАСПИСАНИЕ",
+                        "НЕДЕЛЬНЫЙ ПЛАН",
                         style = MaterialTheme.typography.labelMedium,
                         color = scheme.primary,
-                        letterSpacing = 2.sp,
+                        letterSpacing = 2.2.sp,
                         fontWeight = FontWeight.Bold,
                     )
                     Spacer(Modifier.height(4.dp))
                     AnimatedContent(
                         targetState = target?.title ?: "Выберите группу или преподавателя",
                         transitionSpec = {
-                            (fadeIn(tween(220)) + slideInVertically { it / 8 }) togetherWith
+                            (
+                                fadeIn(tween(220)) +
+                                    slideInVertically(
+                                        animationSpec = AppMotion.spatial(),
+                                    ) { it / 8 }
+                                ) togetherWith
                                 fadeOut(tween(120))
                         },
                         label = "headerTarget",
@@ -651,8 +675,74 @@ private fun ScheduleHeader(
                         }
                     }
                 }
-                Spacer(Modifier.width(16.dp))
+                WeekSummaryCard(
+                    week = state.selectedWeek,
+                    modifier = Modifier.width(176.dp),
+                )
                 RefreshButton(state)
+            }
+        }
+    }
+}
+
+@Composable
+private fun WeekSummaryCard(
+    week: Int?,
+    modifier: Modifier = Modifier,
+) {
+    val scheme = MaterialTheme.colorScheme
+    Surface(
+        modifier = modifier.height(88.dp),
+        shape = RoundedCornerShape(
+            topStart = 26.dp,
+            topEnd = 14.dp,
+            bottomEnd = 26.dp,
+            bottomStart = 14.dp,
+        ),
+        color = scheme.primaryContainer,
+        contentColor = scheme.onPrimaryContainer,
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 14.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            AnimatedContent(
+                targetState = week?.toString() ?: "∞",
+                transitionSpec = {
+                    (
+                        fadeIn(tween(160)) +
+                            slideInVertically(
+                                animationSpec = AppMotion.spatial(),
+                            ) { it / 5 }
+                        ) togetherWith fadeOut(tween(100))
+                },
+                label = "weekSummaryNumber",
+            ) { number ->
+                Text(
+                    number,
+                    style = MaterialTheme.typography.displaySmall,
+                    fontWeight = FontWeight.Black,
+                    maxLines = 1,
+                )
+            }
+            Column(Modifier.weight(1f)) {
+                Text(
+                    if (week == null) "СЕМЕСТР" else "УЧЕБНАЯ НЕДЕЛЯ",
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 0.6.sp,
+                    maxLines = 1,
+                )
+                Text(
+                    week?.let(::formatWeekRange) ?: "все недели",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = scheme.onPrimaryContainer.copy(alpha = 0.78f),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
         }
     }
@@ -881,10 +971,26 @@ private fun PortraitTargetHeader(
             .padding(horizontal = 20.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
+        Text(
+            when (target) {
+                is GroupTarget -> "РАСПИСАНИЕ ГРУППЫ"
+                is TeacherTarget -> "РАСПИСАНИЕ ПРЕПОДАВАТЕЛЯ"
+                null -> "РАСПИСАНИЕ"
+            },
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.primary,
+            fontWeight = FontWeight.Bold,
+            letterSpacing = 1.5.sp,
+        )
         AnimatedContent(
             targetState = target?.title ?: "Выберите группу или преподавателя",
             transitionSpec = {
-                (fadeIn(tween(220)) + slideInVertically { it / 8 }) togetherWith
+                (
+                    fadeIn(tween(220)) +
+                        slideInVertically(
+                            animationSpec = AppMotion.spatial(),
+                        ) { it / 8 }
+                    ) togetherWith
                     fadeOut(tween(120))
             },
             label = "portraitTargetTitle",
@@ -991,6 +1097,18 @@ private fun PortraitScheduleList(
                     onHeaderMeasured(it.size.height)
                 },
             )
+        }
+        if (state.weeks.isNotEmpty()) {
+            item(key = "portrait-week-selector") {
+                WeekSelector(
+                    state = state,
+                    compact = true,
+                    modifier = Modifier.padding(
+                        horizontal = horizontalPadding,
+                        vertical = 6.dp,
+                    ),
+                )
+            }
         }
         if (state.isOffline) {
             item(key = "portrait-offline") {
@@ -1310,14 +1428,14 @@ private fun DayPicker(
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Text(
-            "ДЕНЬ НЕДЕЛИ",
+            "ВЫБЕРИ ДЕНЬ",
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            letterSpacing = 1.5.sp,
+            letterSpacing = 1.7.sp,
         )
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             days.forEach { day ->
                 DayChip(
@@ -1363,7 +1481,16 @@ private fun DayChip(
 
     Surface(
         onClick = onClick,
-        shape = RoundedCornerShape(16.dp),
+        shape = if (selected) {
+            RoundedCornerShape(
+                topStart = 24.dp,
+                topEnd = 14.dp,
+                bottomEnd = 24.dp,
+                bottomStart = 14.dp,
+            )
+        } else {
+            RoundedCornerShape(20.dp)
+        },
         color = container,
         contentColor = content,
         border = when {
@@ -1371,7 +1498,7 @@ private fun DayChip(
             isToday -> BorderStroke(1.5.dp, accent)
             else -> BorderStroke(1.dp, scheme.outlineVariant.copy(alpha = 0.45f))
         },
-        modifier = modifier.height(48.dp),
+        modifier = modifier.height(58.dp),
     ) {
         Box(
             Modifier
