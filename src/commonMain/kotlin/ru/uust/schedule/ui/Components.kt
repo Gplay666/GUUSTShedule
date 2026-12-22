@@ -497,45 +497,38 @@ fun SelectedTargetCard(
 ) {
     val target = state.selectedTarget
     val scheme = MaterialTheme.colorScheme
-    val isNightCity = LocalThemePalette.current == ThemePalette.NightCity
-    val shape = if (isNightCity) RoundedCornerShape(12.dp) else MaterialTheme.shapes.extraLarge
+    val shape = MaterialTheme.shapes.extraLarge
     val primary = scheme.primary
     val tertiary = scheme.tertiary
-    val onContainer = if (isNightCity) scheme.onSurface else scheme.onPrimaryContainer
-    val labelColor = if (isNightCity) scheme.primary else onContainer.copy(alpha = 0.7f)
-    val iconTint = if (isNightCity) scheme.primary else onContainer
+    val onContainer = scheme.onPrimaryContainer
+    val labelColor = onContainer.copy(alpha = 0.7f)
+    val iconTint = onContainer
     val label = when (target) {
         is GroupTarget -> "ГРУППА"
         is TeacherTarget -> "ПРЕПОДАВАТЕЛЬ"
         null -> "ПОИСК"
     }
-    val panelModifier = if (isNightCity) {
-        Modifier
-            .background(scheme.surfaceContainer)
-            .border(1.dp, scheme.outlineVariant.copy(alpha = 0.65f), shape)
-    } else {
-        Modifier
-            .background(
-                Brush.linearGradient(
-                    listOf(
-                        scheme.primaryContainer,
-                        scheme.tertiaryContainer.copy(alpha = 0.75f),
-                    )
+    val panelModifier = Modifier
+        .background(
+            Brush.linearGradient(
+                listOf(
+                    scheme.primaryContainer,
+                    scheme.tertiaryContainer.copy(alpha = 0.75f),
                 )
             )
-            .drawBehind {
-                drawCircle(
-                    color = primary.copy(alpha = 0.10f),
-                    radius = size.minDimension * 0.5f,
-                    center = Offset(size.width * 1.02f, -size.height * 0.1f),
-                )
-                drawCircle(
-                    color = tertiary.copy(alpha = 0.08f),
-                    radius = size.minDimension * 0.3f,
-                    center = Offset(size.width * 0.7f, size.height * 1.1f),
-                )
-            }
-    }
+        )
+        .drawBehind {
+            drawCircle(
+                color = primary.copy(alpha = 0.10f),
+                radius = size.minDimension * 0.5f,
+                center = Offset(size.width * 1.02f, -size.height * 0.1f),
+            )
+            drawCircle(
+                color = tertiary.copy(alpha = 0.08f),
+                radius = size.minDimension * 0.3f,
+                center = Offset(size.width * 0.7f, size.height * 1.1f),
+            )
+        }
 
     Box(
         modifier = modifier
@@ -543,7 +536,6 @@ fun SelectedTargetCard(
             .animateContentSize(animationSpec = AppMotion.spatial())
             .clip(shape)
             .then(panelModifier)
-            .then(if (isNightCity) Modifier.lessonAccentStripe(primary) else Modifier)
             .padding(22.dp),
     ) {
         if (target == null) {
@@ -578,11 +570,7 @@ fun SelectedTargetCard(
                     )
                     Surface(
                         shape = CircleShape,
-                        color = if (isNightCity) {
-                            scheme.primary.copy(alpha = 0.14f)
-                        } else {
-                            onContainer.copy(alpha = 0.08f)
-                        },
+                        color = onContainer.copy(alpha = 0.08f),
                         modifier = Modifier.size(36.dp),
                     ) {
                         Box(contentAlignment = Alignment.Center) {
