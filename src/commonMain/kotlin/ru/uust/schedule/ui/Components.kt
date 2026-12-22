@@ -495,7 +495,21 @@ fun SelectedTargetCard(
     state: ScheduleState,
     modifier: Modifier = Modifier,
 ) {
-    val target = state.selectedTarget
+    SelectedTargetCardContent(
+        target = state.selectedTarget,
+        lessonCount = state.visibleLessons.size,
+        selectedWeek = state.selectedWeek,
+        modifier = modifier,
+    )
+}
+
+@Composable
+internal fun SelectedTargetCardContent(
+    target: ScheduleTarget?,
+    lessonCount: Int,
+    selectedWeek: Int?,
+    modifier: Modifier = Modifier,
+) {
     val scheme = MaterialTheme.colorScheme
     val shape = MaterialTheme.shapes.extraLarge
     val primary = scheme.primary
@@ -625,13 +639,13 @@ fun SelectedTargetCard(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     MetaPill(
-                        lessonCountText(state.visibleLessons.size),
+                        lessonCountText(lessonCount),
                         container = onContainer.copy(alpha = 0.10f),
                         content = onContainer,
                     )
-                    if (state.selectedWeek != null) {
+                    if (selectedWeek != null) {
                         MetaPill(
-                            "нед. ${state.selectedWeek}",
+                            "нед. $selectedWeek",
                             container = onContainer.copy(alpha = 0.10f),
                             content = onContainer,
                         )

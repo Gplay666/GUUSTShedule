@@ -67,6 +67,10 @@ kotlin {
     }
 }
 
+dependencies {
+    add("debugImplementation", "org.jetbrains.compose.ui:ui-tooling:$composeVersion")
+}
+
 android {
     namespace = "ru.uust.schedule"
     compileSdk = 37
